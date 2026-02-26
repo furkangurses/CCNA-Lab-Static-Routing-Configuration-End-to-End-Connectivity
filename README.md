@@ -1,491 +1,412 @@
 ![Topology Diagram](https://github.com/furkangurses/CCNA-Lab-Static-Routing-Configuration-End-to-End-Connectivity/blob/main/4423.PNG?raw=true)
 
-CCNA-Lab-Static-Routing-Configuration-End-to-End-Connectivity
+# CCNA Lab – Static Routing Configuration & End-to-End Connectivity
 
-🎯 Lab Objective
+---
 
-Configure static routing on Cisco routers to enable full bidirectional connectivity between two remote LANs.
+## 🎯 Lab Objective
 
-The goal of this lab is to allow PC1 (192.168.1.0/24) and PC2 (192.168.3.0/24) to successfully communicate using static routes across three routers (R1–R2–R3).
+Configure **static routing** on Cisco routers to enable full bidirectional connectivity between two remote LANs.
 
-🗺️ Topology Overview
+Goal:
 
-Devices Used:
+- Allow **PC1 (192.168.1.0/24)**  
+- To communicate with **PC2 (192.168.3.0/24)**  
+- Across three routers (**R1 – R2 – R3**)  
 
-3 × Cisco Routers (R1, R2, R3)
+---
 
-2 × PCs (PC1, PC2)
+## 🌐 Topology Overview
 
-2 × Switches (Layer 2 only)
+### Devices Used
 
-IP Addressing Plan:
+- 3 × Cisco Routers (**R1, R2, R3**)  
+- 2 × PCs (**PC1, PC2**)  
+- 2 × Layer 2 Switches  
 
-| Device | Interface | IP Address    | Subnet |
+---
 
-| ------ | --------- | ------------- | ------ |
+### 🧮 IP Addressing Plan
 
-| PC1    | Fa0       | 192.168.1.1   | /24    |
+| Device | Interface | IP Address      | Subnet |
+|--------|----------|----------------|--------|
+| PC1    | Fa0      | 192.168.1.1    | /24    |
+| R1     | G0/1     | 192.168.1.254  | /24    |
+| R1     | G0/0     | 192.168.12.1   | /24    |
+| R2     | G0/0     | 192.168.12.2   | /24    |
+| R2     | G0/1     | 192.168.13.2   | /24    |
+| R3     | G0/0     | 192.168.13.3   | /24    |
+| R3     | G0/1     | 192.168.3.254  | /24    |
+| PC2    | Fa0      | 192.168.3.1    | /24    |
 
-| R1     | G0/1      | 192.168.1.254 | /24    |
+---
 
-| R1     | G0/0      | 192.168.12.1  | /24    |
+### Default Gateways
 
-| R2     | G0/0      | 192.168.12.2  | /24    |
+- **PC1 → 192.168.1.254**
+- **PC2 → 192.168.3.254**
 
-| R2     | G0/1      | 192.168.13.2  | /24    |
+---
 
-| R3     | G0/0      | 192.168.13.3  | /24    |
+## ⚙️ Configuration Steps
 
-| R3     | G0/1      | 192.168.3.254 | /24    |
+---
 
-| PC2    | Fa0       | 192.168.3.1   | /24    |
+### 1️⃣ Basic Device Configuration
 
-Default Gateways:
+- Set hostnames (R1, R2, R3)  
+- Assign IP addresses to router interfaces  
+- Enable interfaces using `no shutdown`  
+- Configure PC IP addresses and default gateways  
 
-PC1 → 192.168.1.254
+---
 
-PC2 → 192.168.3.254
+### 2️⃣ Static Route Configuration
 
-⚙️ Configuration Steps
-1️⃣ Basic Device Configuration
+Required static routes:
 
-Set hostnames (R1, R2, R3)
+- R1 → Route to **192.168.3.0/24**
+- R2 → Route to **192.168.1.0/24**
+- R2 → Route to **192.168.3.0/24**
+- R3 → Route to **192.168.1.0/24**
 
-Assign IP addresses to all router interfaces
+✔ Total: **4 static routes**
 
-Enable interfaces using no shutdown
+---
 
-Configure PC IP addresses and default gateways
+## 💻 Router Configurations
 
-2️⃣ Static Route Configuration
+---
 
-Required routes:
+### 🔹 R1 Configuration
 
-R1 → Route to 192.168.3.0/24
-
-R2 → Route to 192.168.1.0/24
-
-R2 → Route to 192.168.3.0/24
-
-R3 → Route to 192.168.1.0/24
-
-Total: 4 static routes
-
-💻 Commands Used
-
-🔹 R1 Configuration
-
+```bash
 enable
-
 configure terminal
-
 hostname R1
 
 interface g0/1
-
 ip address 192.168.1.254 255.255.255.0
-
 description ## to SW1 ##
-
 no shutdown
 
 interface g0/0
-
 ip address 192.168.12.1 255.255.255.0
-
 description ## to R2 ##
-
 no shutdown
 
 ip route 192.168.3.0 255.255.255.0 192.168.12.2
 
 show ip interface brief
-
 show ip route
+```
 
+---
 
-🔹 R2 Configuration
+### 🔹 R2 Configuration
 
+```bash
 enable
-
 configure terminal
-
 hostname R2
 
 interface g0/0
-
 ip address 192.168.12.2 255.255.255.0
-
 description ## to R1 ##
-
 no shutdown
 
 interface g0/1
-
 ip address 192.168.13.2 255.255.255.0
-
 description ## to R3 ##
-
 no shutdown
 
 ip route 192.168.1.0 255.255.255.0 g0/0
-
 ip route 192.168.3.0 255.255.255.0 192.168.13.3
 
 show ip interface brief
-
 show ip route
+```
 
-🔹 R3 Configuration
+---
 
+### 🔹 R3 Configuration
+
+```bash
 enable
-
 configure terminal
-
 hostname R3
 
 interface g0/0
-
 ip address 192.168.13.3 255.255.255.0
-
 description ## to R2 ##
-
 no shutdown
 
 interface g0/1
-
 ip address 192.168.3.254 255.255.255.0
-
 description ## to SW2 ##
-
 no shutdown
 
 ip route 192.168.1.0 255.255.255.0 192.168.13.2
 
 show ip interface brief
-
 show ip route
+```
 
-🔹 Connectivity Test
+---
 
+### 🔹 Connectivity Test
+
+```bash
 ping 192.168.3.1
+```
 
-🧠 Technical Explanation
+---
 
-This lab demonstrates how static routing works in a multi-router topology.
+## 🧠 Technical Explanation
 
-Key concepts reinforced:
+This lab demonstrates how **static routing** works in a multi-router topology.
 
-Difference between connected, local, and static routes
+### Key Concepts
 
-How routers forward packets using routing tables
+- Connected vs Local vs Static routes  
+- Next-hop IP vs Exit interface configuration  
+- Bidirectional routing requirement  
+- Basic ARP behavior during first ping  
 
-Next-hop IP vs exit interface configuration
+Static routing requires **manual route definition**, meaning administrators must explicitly define how traffic reaches remote networks.
 
-Bidirectional routing requirement
+---
 
-Basic ARP behavior during first ping attempt
-
-Static routing requires manual route configuration, meaning administrators must define how traffic reaches remote networks.
-
-🌍 Real-World Use Case
+## 🌍 Real-World Use Case
 
 Static routing is commonly used in:
 
-Small enterprise networks
+- Small enterprise networks  
+- Stub networks  
+- Branch offices with single exit paths  
+- Lab environments  
+- Floating static route backups  
 
-Stub networks
+Advantages:
 
-Branch offices with single exit paths
+- Predictable routing behavior  
+- Minimal CPU overhead  
+- No routing protocol traffic  
 
-Lab and training environments
+---
 
-Backup routes (floating static routes)
+## 🛠️ Skills Gained
 
-It provides predictable routing behavior with minimal overhead compared to dynamic routing protocols.
+- Cisco IOS CLI proficiency  
+- Interface configuration  
+- IP addressing and subnetting  
+- Static route configuration  
+- Routing table verification  
+- Understanding packet flow across multiple routers  
 
-🛠️ Skills Gained
+---
 
-Cisco IOS CLI proficiency
+## 🔧 Possible Improvements
 
-Interface configuration
+- Replace static routes with OSPF  
+- Configure floating static routes  
+- Implement default routes  
+- Secure device access (SSH)  
+- Disable unused interfaces  
+- Save configurations (`write memory`)  
 
-IP addressing and subnetting
+---
 
-Static route configuration
+# 🛠️ Static Routing Troubleshooting Lab
 
-Routing table verification
+---
 
-Basic troubleshooting
-
-Understanding packet flow across multiple routers
-
-🔧 Possible Improvements
-
-Replace static routes with dynamic routing protocol (e.g., OSPF)
-
-Configure floating static routes for redundancy
-
-Implement default routes instead of specific routes
-
-Secure device access (console passwords, SSH)
-
-Disable unused interfaces
-
-Save configurations (write memory)
-
-🐞 Troubleshooting Notes
-
-If ping fails initially, ARP resolution may be occurring
-
-Verify interfaces are up/up using show ip interface brief
-
-Check routing table with show ip route
-
-Ensure correct next-hop IP addresses
-
-Confirm PCs have correct default gateways
-
-Use traceroute to identify packet drop location
-
-
-
-
-
-
-
-🛠️ Static Routing Troubleshooting Lab (Cisco Routers)
-
-🎯 Lab Objective
+## 🎯 Lab Objective
 
 Troubleshoot and fix routing issues in a previously configured static routing topology.
 
-The objective is to identify and correct one misconfiguration per router (R1, R2, R3) so that PC1 (192.168.1.0/24) and PC2 (192.168.3.0/24) can successfully communicate.
+Goal:
 
-This lab simulates real CCNA-style troubleshooting scenarios.
+Identify and correct **one misconfiguration per router (R1, R2, R3)** to restore connectivity between:
 
-🗺️ Topology Overview
+- PC1 → 192.168.1.0/24  
+- PC2 → 192.168.3.0/24  
 
-Devices:
+---
 
-3 × Cisco Routers (R1–R2–R3)
+## 🔍 Troubleshooting Methodology
 
-2 × PCs (PC1, PC2)
+1. Verify problem (ping test)  
+2. Check PC configuration  
+3. Verify interface status  
+4. Check routing tables  
+5. Identify incorrect static routes or IP addressing  
+6. Correct misconfigurations  
+7. Re-test connectivity  
 
-Same addressing scheme as the original static routing lab
+---
 
-Expected Result:
+## ⚠️ Configuration Issues Identified
 
-PC1 should successfully ping PC2
+---
 
-Full bidirectional connectivity
+### 🔴 Issue 1 – R1 Incorrect Next-Hop IP
 
-Initial Condition:
+**Incorrect:**
 
-Ping from PC1 to 192.168.3.1 fails.
-
-🔍 Troubleshooting Methodology
-
-Verify the problem (ping test)
-
-Check PC configuration
-
-Verify interface status
-
-Check routing tables
-
-Identify incorrect static routes or IP addressing
-
-Correct misconfigurations
-
-Re-test connectivity
-
-⚙️ Configuration Issues Identified
-
-🔴 Issue 1 – R1 Incorrect Next-Hop IP
-
-Problem:
-
-Static route configured with incorrect next-hop:
-
+```bash
 ip route 192.168.3.0 255.255.255.0 192.168.12.3
+```
 
-Correct next-hop should be:
+**Correct:**
 
-192.168.12.2
-
-192.168.12.2
-🔴 Issue 2 – R2 Incorrect Exit Interface
-
-Problem:
-
-Static route to 192.168.3.0/24 configured using wrong interface:
-
-ip route 192.168.3.0 255.255.255.0 g0/0
-
-Correct interface:
-
-g0/1
-
-This caused unintended load balancing between valid and invalid paths.
-
-🔴 Issue 3 – R3 Incorrect Interface IP Address
-
-Problem:
-
-R3 G0/0 configured as:
-
-192.168.23.3
-
-Correct IP should be:
-
-192.168.13.3
-
-This broke Layer 3 connectivity between R2 and R3.
-
-💻 Commands Used
-🔹 PC Verification
-
-ipconfig
-
-ipconfig /all
-
-ping 192.168.1.254
-
-ping 192.168.3.1
-
-🔹 R1 Troubleshooting & Fix
-
-enable
-
-show ip interface brief
-
-show ip route
-
-show running-config | include ip route
-
-configure terminal
-
-no ip route 192.168.3.0 255.255.255.0 192.168.12.3
-
+```bash
 ip route 192.168.3.0 255.255.255.0 192.168.12.2
+```
 
-show ip route
+---
 
-🔹 R2 Troubleshooting & Fix
+### 🔴 Issue 2 – R2 Incorrect Exit Interface
 
+**Incorrect:**
+
+```bash
+ip route 192.168.3.0 255.255.255.0 g0/0
+```
+
+**Correct:**
+
+```bash
+ip route 192.168.3.0 255.255.255.0 g0/1
+```
+
+Problem caused unintended load balancing.
+
+---
+
+### 🔴 Issue 3 – R3 Incorrect Interface IP
+
+**Incorrect:**
+
+```
+192.168.23.3
+```
+
+**Correct:**
+
+```
+192.168.13.3
+```
+
+Layer 3 mismatch broke connectivity between R2 and R3.
+
+---
+
+## 💻 Troubleshooting Commands
+
+---
+
+### 🔹 PC Verification
+
+```bash
+ipconfig
+ipconfig /all
+ping 192.168.1.254
+ping 192.168.3.1
+```
+
+---
+
+### 🔹 R1 Fix
+
+```bash
 enable
-
 show ip interface brief
-
 show ip route
-
 show running-config | include ip route
 
 configure terminal
-
-no ip route 192.168.3.0 255.255.255.0 g0/0
-
-ip route 192.168.3.0 255.255.255.0 g0/1
-
+no ip route 192.168.3.0 255.255.255.0 192.168.12.3
+ip route 192.168.3.0 255.255.255.0 192.168.12.2
 show ip route
+```
 
-🔹 R3 Troubleshooting & Fix
+---
 
+### 🔹 R2 Fix
+
+```bash
 enable
-
 show ip interface brief
+show ip route
+show running-config | include ip route
 
+configure terminal
+no ip route 192.168.3.0 255.255.255.0 g0/0
+ip route 192.168.3.0 255.255.255.0 g0/1
+show ip route
+```
+
+---
+
+### 🔹 R3 Fix
+
+```bash
+enable
+show ip interface brief
 show running-config
 
-
-
 configure terminal
-
 interface g0/0
-
 ip address 192.168.13.3 255.255.255.0
 
-show running-config
-
 show ip route
+```
 
-🧠 Technical Explanation
+---
 
-This lab reinforces structured Layer 3 troubleshooting.
+## 🧠 Troubleshooting Concepts Reinforced
 
-Key concepts validated:
+- Structured Layer 3 troubleshooting  
+- Routing table analysis  
+- IOS filtering (`| include`)  
+- ECMP behavior understanding  
+- Next-hop validation  
+- Layer 3 addressing consistency  
 
-Verifying connectivity before troubleshooting
+Even a **single digit mistake** can break end-to-end communication.
 
-Using show ip interface brief to check interface state
+---
 
-Understanding routing table entries
+## 🐞 Troubleshooting Notes
 
-Identifying incorrect next-hop IP addresses
+- Always verify interface status first  
+- Incorrect next-hop = packet blackhole  
+- Wrong exit interface may cause load balancing issues  
+- IP mismatches prevent neighbor connectivity  
+- First ping may fail due to ARP resolution  
 
-Understanding how multiple static routes can cause load balancing
+---
 
-Recognizing Layer 3 addressing mismatches
+## ✅ Final Result
 
-Knowing when configuration overwrites existing settings
+After correcting all three misconfigurations:
 
-Static routing depends entirely on administrator accuracy. Even a single digit mistake can break end-to-end communication.
+✔ PC1 successfully pings PC2  
+✔ Full bidirectional connectivity restored  
+✔ Routing tables contain correct static entries  
 
-🌍 Real-World Use Case
+---
 
-This scenario mirrors common production issues:
+## 📚 Conclusion
 
-Typographical errors in next-hop addresses
+This lab strengthens:
 
-Incorrect exit interface selection
+- Static route configuration  
+- Routing logic understanding  
+- Structured troubleshooting methodology  
+- Real-world problem isolation skills  
 
-Wrong subnet configuration between routers
+Essential for CCNA-level routing and entry-level network engineering roles.
 
-Partial connectivity issues
-
-Network engineers must systematically isolate problems using verification commands rather than guessing.
-
-🛠️ Skills Gained
-
-Structured network troubleshooting methodology
-
-Static route validation
-
-Routing table analysis
-
-IOS command filtering (| include)
-
-Understanding ECMP behavior
-
-Layer 3 IP consistency verification
-
-Packet flow validation using ping
-
-🔧 Possible Improvements
-
-Implement dynamic routing protocol (e.g., OSPF) to reduce manual errors
-
-Configure logging for route changes
-
-Use descriptive interface naming standards
-
-Add loopback interfaces for stability testing
-
-Implement floating static routes for backup paths
-
-🐞 Troubleshooting Notes
-
-Always verify physical and interface status first
-
-Incorrect next-hop IP = packet blackhole
-
-Incorrect exit interface may cause load balancing issues
-
-IP addressing mismatches prevent neighbor adjacency
-
-Use show running-config | include ip route to quickly isolate static routes
-
-First ping may fail due to ARP resolution
-
-✅ After correcting all three misconfigurations, PC1 successfully pings PC2.
+---
